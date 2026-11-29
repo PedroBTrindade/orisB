@@ -15,11 +15,9 @@ public class CorsConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
 
-        // ✅ Permite tanto local quanto produção no Render
         config.setAllowedOrigins(List.of(
             "http://localhost:5173",
-            "https://oris-frontend.onrender.com"  // ← substitua pela URL real
-        ));
+            "https://orisf.onrender.com"  
 
         config.addAllowedMethod("GET");
         config.addAllowedMethod("POST");
