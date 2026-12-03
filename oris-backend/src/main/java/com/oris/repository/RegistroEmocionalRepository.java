@@ -45,4 +45,18 @@ public interface RegistroEmocionalRepository extends JpaRepository<RegistroEmoci
     // Registros da semana agrupados por dia e emoção (dashboard admin)
     @Query(value = "SELECT EXTRACT(DOW FROM r.registrado_em), r.emocao, COUNT(r) FROM registros_emocionais r WHERE r.registrado_em >= :inicio GROUP BY EXTRACT(DOW FROM r.registrado_em), r.emocao", nativeQuery = true)
 List<Object[]> tendenciaSemanal(@Param("inicio") LocalDateTime inicio);
+
+    // ---- Relatórios do admin (sempre agregados: nunca expõem registro + autor) ----
+
+    // Série diária: linhas [data, emocao, quantidade]
+    @Query(value = "SELECT CAST(r.registrado_em AS date), r.emocao, COUNT(*) FROM registros_emocionais r WHERE r.registrado_em >= :inicio GROUP BY CAST(r.registrado_em AS date), r.emocao ORDER BY 1", nativeQuery = true)
+    List<Object[]> contarPorDiaEEmocao(@Param("inicio") LocalDateTime inicio);
+
+    // Quantidade de registros por usuário no período: linhas [usuarioId, quantidade]
+    @Query("SELECT r.usuario.id, COUNT(r) FROM RegistroEmocional r WHERE r.registradoEm >= :inicio GROUP BY r.usuario.id")
+    List<Object[]> contarPorUsuarioDesde(@Param("inicio") LocalDateTime inicio);
+
+    // Apenas as tags (sem autor) para ranking das mais usadas
+    @Query("SELECT r.tags FROM RegistroEmocional r WHERE r.registradoEm >= :inicio AND r.tags IS NOT NULL")
+    List<String> listarTagsDesde(@Param("inicio") LocalDateTime inicio);
 }
