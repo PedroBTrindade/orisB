@@ -2,6 +2,7 @@ package com.oris.controller;
 
 import com.oris.entity.ConfiguracaoSistema;
 import com.oris.service.AdminService;
+import com.oris.service.RelatorioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +27,8 @@ import java.util.Map;
  *  POST /api/admin/usuarios/{id}/remover    — remove usuário definitivamente
  *  GET  /api/admin/reacoes                  — resumo das reações do tablet (IoT)
  *  GET  /api/admin/tendencia-semanal        — dados da semana para gráfico
+ *  GET  /api/admin/relatorios/emocoes       — relatório de emoções (?dias=7|30|90|3650)
+ *  GET  /api/admin/relatorios/usuarios      — relatório de atividade dos usuários (?dias=30)
  *  GET  /api/admin/configuracoes            — configurações atuais
  *  PUT  /api/admin/configuracoes            — salva configurações
  *  POST /api/admin/validar-senha            — valida senha do admin
@@ -36,10 +39,24 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final RelatorioService relatorioService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<Map<String, Object>> getDashboard() {
         return ResponseEntity.ok(adminService.getDashboardStats());
+    }
+
+    // Relatórios: sempre dados agregados e anônimos
+    @GetMapping("/relatorios/emocoes")
+    public ResponseEntity<Map<String, Object>> relatorioEmocoes(
+            @RequestParam(defaultValue = "7") int dias) {
+        return ResponseEntity.ok(relatorioService.relatorioEmocoes(dias));
+    }
+
+    @GetMapping("/relatorios/usuarios")
+    public ResponseEntity<Map<String, Object>> relatorioUsuarios(
+            @RequestParam(defaultValue = "30") int dias) {
+        return ResponseEntity.ok(relatorioService.relatorioUsuarios(dias));
     }
 
     @GetMapping("/usuarios")
